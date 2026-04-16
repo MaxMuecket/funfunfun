@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<!--
+  Photo: "Chuck Norris (1976)" by Alan Light, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:Chuck_Norris_(1976).jpg
+-->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>CHUCK_NORRIS.EXE</title>
+<style>
+/* ══════════════════════════════════════════════════
+   WINDOWS 95 DESKTOP
+══════════════════════════════════════════════════ */
+* { margin:0; padding:0; box-sizing:border-box; cursor:crosshair !important; }
+
+body {
+    background: #008080;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+    font-family: 'MS Sans Serif', Arial, sans-serif;
+    font-size: 11px;
+}
+
+/* Desktop scanline texture */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg, transparent, transparent 1px,
+        rgba(0,0,0,0.04) 2px, rgba(0,0,0,0.04) 2px
+    );
+    pointer-events: none;
+    z-index: 9998;
+}
+
+/* ── Desktop icons ── */
+.icon {
+    position: absolute;
+    width: 72px;
+    text-align: center;
+    color: #fff;
+    font-size: 11px;
+    line-height: 1.2;
+    padding: 4px;
+    user-select: none;
+    cursor: default !important;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.9);
+}
+.icon:hover { background: rgba(0,0,128,0.45); }
+.icon .ic { font-size: 32px; display: block; margin-bottom: 3px; }
+
+/* ── Win95 window chrome ── */
+.win95 {
+    position: absolute;
+    background: #c0c0c0;
+    border: 2px solid;
+    border-color: #fff #808080 #808080 #fff;
+    box-shadow: 2px 2px 0 #000;
+    min-width: 220px;
+}
+.win95-title {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff;
+    font-weight: bold;
+    font-size: 11px;
+    padding: 3px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+.win95-title span { flex:1; }
+.win95-closebtn {
+    width: 16px; height: 14px;
+    background: #c0c0c0;
+    border: 1px solid; border-color: #fff #808080 #808080 #fff;
+    font-size: 9px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center;
+    cursor: default !important;
+    color: #000;
+    flex-shrink: 0;
+}
+.win95-body {
+    padding: 12px 14px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.win95-body .icon-big { font-size: 28px; flex-shrink:0; }
+.win95-body p { font-size: 11px; line-height: 1.5; color: #000; max-width: 200px; }
+.win95-footer {
+    padding: 6px 10px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    border-top: 1px solid #808080;
+}
+.win95-btn {
+    background: #c0c0c0;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    padding: 3px 18px;
+    font: 11px 'MS Sans Serif', Arial, sans-serif;
+    cursor: default !important;
+    min-width: 70px;
+    text-align: center;
+}
+.win95-btn:active { border-color: #808080 #fff #fff #808080; }
+
+/* ── Taskbar ── */
+#taskbar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 30px;
+    background: #c0c0c0;
+    border-top: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    padding: 0 3px;
+    gap: 3px;
+    z-index: 2000;
+}
+#start-btn {
+    background: #c0c0c0;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    padding: 2px 8px;
+    font: bold 12px 'MS Sans Serif', Arial;
+    cursor: default !important;
+    display: flex; align-items: center; gap: 4px;
+    height: 22px;
+}
+.taskbar-divider {
+    width: 2px; height: 22px;
+    border: 1px solid; border-color: #808080 #fff #fff #808080;
+    flex-shrink: 0;
+}
+.taskbar-task {
+    background: #c0c0c0;
+    border: 2px solid; border-color: #808080 #fff #fff #808080;
+    padding: 2px 8px;
+    font-size: 11px;
+    height: 22px;
+    display: flex; align-items: center; gap: 4px;
+}
+#taskbar-tray {
+    margin-left: auto;
+    background: #c0c0c0;
+    border: 1px solid; border-color: #808080 #fff #fff #808080;
+    padding: 2px 8px;
+    font-size: 11px;
+    height: 22px;
+    display: flex; align-items: center;
+}
+
+/* ══════════════════════════════════════════════════
+   CHUCK NORRIS CHASE CHARACTER
+══════════════════════════════════════════════════ */
+#chuck-container {
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 1000;
+    will-change: transform;
+}
+
+#chuck-assembly {
+    position: relative;
+    width: 320px;
+    height: 430px;
+}
+
+/* Drop-shadow wrapper (respects clip-path contour) */
+#photo-outer {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    filter:
+        drop-shadow(4px 5px 12px rgba(0,0,0,0.75))
+        drop-shadow(-1px -1px 3px rgba(0,0,0,0.3));
+}
+
+/* Newspaper/magazine cutout photo layer */
+#photo-layer {
+    position: relative;
+    width: 220px;
+    height: 355px;     /* crops full body photo to torso+up */
+    overflow: hidden;
+
+    /* Grayscale magazine print */
+    filter: grayscale(1) contrast(1.38) brightness(1.07) sepia(0.05);
+
+    /* Jagged scissor-cut edges */
+    clip-path: polygon(
+        0% 4%, 3% 1%, 7% 3%, 11% 0%, 15% 2%, 20% 0%, 25% 3%,
+        30% 0%, 35% 2%, 40% 0%, 45% 3%, 50% 0%, 55% 2%, 60% 0%,
+        65% 3%, 70% 0%, 75% 2%, 80% 0%, 85% 3%, 90% 0%, 95% 2%,
+        98% 0%, 100% 3%,
+        99% 8%,  100% 14%, 98% 20%, 100% 26%, 99% 32%, 100% 38%,
+        98% 44%, 100% 50%, 99% 56%, 100% 62%, 98% 68%, 100% 74%,
+        99% 80%, 100% 86%, 98% 92%, 100% 97%,
+        95% 95%, 90% 100%, 85% 97%, 80% 100%, 75% 97%, 70% 100%,
+        65% 97%, 60% 100%, 55% 97%, 50% 100%, 45% 97%, 40% 100%,
+        35% 97%, 30% 100%, 25% 97%, 20% 100%, 15% 97%, 10% 100%,
+        5% 97%,  0% 100%,
+        1% 93%, 0% 87%, 2% 81%, 0% 75%, 1% 69%, 0% 63%,
+        2% 57%, 0% 51%, 1% 45%, 0% 39%, 2% 33%, 0% 27%,
+        1% 21%, 0% 15%, 2% 9%
+    );
+}
+
+/* The actual Chuck Norris photo */
+#chuck-img {
+    display: block;
+    width: 220px;
+    height: auto;
+}
+
+/* Newspaper halftone raster dots over the photo */
+#photo-layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(0,0,0,0.3) 1px, transparent 1px);
+    background-size: 3.5px 3.5px;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+/* Slight age tint */
+#photo-layer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(205, 180, 120, 0.12);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+/* Mouth animation SVG */
+#mouth-overlay {
+    position: absolute;
+    pointer-events: none;
+    z-index: 4;
+    /* position refined by JS after image loads */
+    top: 17%;
+    left: 20%;
+    width: 60%;
+    height: 8%;
+}
+
+/* Magazine caption strip */
+#photo-caption {
+    position: absolute;
+    bottom: -22px; left: 0; right: 0;
+    background: #f0e8d0;
+    border-top: 2px solid #222;
+    font: italic 8.5px/1.3 'Times New Roman', serif;
+    color: #333;
+    padding: 2px 5px;
+}
+
+/* ── Animated arms ── */
+#arms-svg {
+    position: absolute;
+    top: 82px;          /* shoulder level */
+    left: 0;
+    width: 320px;
+    height: 200px;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* ══════════════════════════════════════════════════
+   BOOM OVERLAY
+══════════════════════════════════════════════════ */
+#boom-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(ellipse at center, #ffee00 0%, #ff8800 45%, #cc0000 100%);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+#boom-overlay.active { display: flex; }
+
+#boom-word {
+    font: 900 clamp(80px, 22vw, 280px)/1 Impact, 'Arial Black', sans-serif;
+    color: #fff;
+    text-shadow: 6px 6px 0 #000,-6px -6px 0 #000,6px -6px 0 #000,-6px 6px 0 #000;
+    transform: rotate(-10deg);
+    animation: boomPop 0.5s cubic-bezier(0.175,0.885,0.32,1.275) both;
+}
+@keyframes boomPop {
+    0%  { transform:rotate(-10deg) scale(.05); opacity:0; }
+    65% { transform:rotate(-10deg) scale(1.15); }
+    to  { transform:rotate(-10deg) scale(1); opacity:1; }
+}
+
+/* Win95-style "error" message inside the boom */
+#boom-win95 {
+    margin-top: 20px;
+    background: #c0c0c0;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    box-shadow: 4px 4px 0 #000;
+    min-width: 340px;
+    max-width: 90vw;
+    opacity: 0;
+    animation: slideUp 0.4s ease forwards 0.5s;
+}
+.bw-title {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff;
+    font: bold 12px 'MS Sans Serif', Arial;
+    padding: 4px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.bw-body {
+    padding: 16px;
+    font: 13px 'MS Sans Serif', Arial;
+    display: flex; gap: 12px; align-items: flex-start;
+}
+.bw-footer {
+    padding: 8px; border-top: 1px solid #808080;
+    display: flex; justify-content: center; gap: 10px;
+}
+.bw-btn {
+    background: #c0c0c0;
+    border: 2px solid; border-color: #fff #808080 #808080 #fff;
+    padding: 4px 22px;
+    font: 12px 'MS Sans Serif', Arial;
+    cursor: pointer !important;
+    min-width: 80px;
+}
+.bw-btn:hover { background: #d0d0d0; }
+@keyframes slideUp {
+    from { opacity:0; transform:translateY(40px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Taskbar clock animation ── */
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.blink-colon { animation: blink 1s step-end infinite; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ WINDOWS 95 DESKTOP ICONS ══════════════ -->
+<div class="icon" style="top:44px; left:16px">
+    <span class="ic">🖥️</span>Mein Computer
+</div>
+<div class="icon" style="top:136px; left:16px">
+    <span class="ic">🗑️</span>Papierkorb
+</div>
+<div class="icon" style="top:228px; left:16px">
+    <span class="ic">📁</span>Meine Dokumente
+</div>
+<div class="icon" style="top:320px; left:16px">
+    <span class="ic">🌐</span>Internet Explorer
+</div>
+<div class="icon" style="top:44px; right:16px">
+    <span class="ic">⚠️</span>CHUCK_<br>NORRIS.EXE
+</div>
+<div class="icon" style="top:136px; right:16px">
+    <span class="ic">💾</span>Speichern<br>unmöglich
+</div>
+<div class="icon" style="top:228px; right:16px">
+    <span class="ic">🔫</span>Walker_Texas_<br>Ranger.avi
+</div>
+
+<!-- ══════════════ WIN95 DIALOG WINDOWS ══════════════ -->
+
+<!-- Error dialog top-center -->
+<div class="win95" style="top:42px; left:50%; transform:translateX(-50%) rotate(-1.5deg); z-index:10; width:260px">
+    <div class="win95-title">
+        <span>⚠ KRITISCHER FEHLER</span>
+        <div class="win95-closebtn">✕</div>
+    </div>
+    <div class="win95-body">
+        <span class="icon-big">🛑</span>
+        <p>CHUCK_NORRIS.EXE hat einen schwerwiegenden Fehler verursacht.<br><br>Ihr Cursor ist in Lebensgefahr.</p>
+    </div>
+    <div class="win95-footer">
+        <div class="win95-btn">OK</div>
+        <div class="win95-btn">Abbrechen</div>
+    </div>
+</div>
+
+<!-- Warning dialog bottom-left -->
+<div class="win95" style="bottom:46px; left:110px; transform:rotate(2deg); z-index:10; width:240px">
+    <div class="win95-title">
+        <span>🦵 Allgemeine Schutzverletzung</span>
+        <div class="win95-closebtn">✕</div>
+    </div>
+    <div class="win95-body">
+        <span class="icon-big">💥</span>
+        <p>Cursor wurde bei einer illegalen Operation erwischt.<br>Programm wird beendet.</p>
+    </div>
+    <div class="win95-footer">
+        <div class="win95-btn">Details &gt;&gt;</div>
+        <div class="win95-btn">Schließen</div>
+    </div>
+</div>
+
+<!-- Info dialog bottom-right -->
+<div class="win95" style="bottom:46px; right:110px; transform:rotate(-2.5deg); z-index:10; width:230px">
+    <div class="win95-title">
+        <span>ℹ Chuck Norris Facts</span>
+        <div class="win95-closebtn">✕</div>
+    </div>
+    <div class="win95-body">
+        <span class="icon-big">🥋</span>
+        <p>Chuck Norris kann Ihren Cursor durch den Bildschirm greifen.</p>
+    </div>
+    <div class="win95-footer">
+        <div class="win95-btn">Ich glaube es</div>
+    </div>
+</div>
+
+<!-- ══════════════ CHUCK NORRIS ══════════════ -->
+<div id="chuck-container">
+  <div id="chuck-assembly">
+
+    <!-- ANIMATED ARMS (skin-toned, grayscale to match printed photo) -->
+    <svg id="arms-svg" viewBox="0 0 320 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <!-- halftone dots that will be painted over the arm shapes -->
+            <pattern id="armdots" patternUnits="userSpaceOnUse" width="3.5" height="3.5">
+                <circle cx="1.75" cy="1.75" r="0.8" fill="rgba(0,0,0,0.35)"/>
+            </pattern>
+            <filter id="armink" x="-5%" y="-5%" width="110%" height="110%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" result="n"/>
+                <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+                <feBlend in="SourceGraphic" in2="g" mode="multiply"/>
+            </filter>
+            <!-- Clip paths for halftone overlay on each arm -->
+            <clipPath id="clipL">
+                <path d="M92 8 Q64 45 38 80 L22 105 Q20 108 22 112 L36 108 Q42 92 60 68 Q76 46 99 12 Z"/>
+            </clipPath>
+            <clipPath id="clipR">
+                <path d="M228 8 Q256 45 282 80 L298 105 Q300 108 298 112 L284 108 Q278 92 260 68 Q244 46 221 12 Z"/>
+            </clipPath>
+        </defs>
+
+        <!-- LEFT ARM — skin-toned grayscale like printed photo -->
+        <g id="arm-left" filter="url(#armink)">
+            <!-- skin base — warm mid-gray like skin in B&W photo -->
+            <path d="M92 8 Q64 45 38 80 L22 105"
+                  fill="none" stroke="#ababab" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- shadow/depth on inner side -->
+            <path d="M90 10 Q62 47 36 82 L20 107"
+                  fill="none" stroke="#888" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+            <!-- highlight on outer side -->
+            <path d="M96 7 Q67 43 42 78 L26 102"
+                  fill="none" stroke="#c8c8c8" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+            <!-- Fist -->
+            <ellipse cx="18" cy="110" rx="13" ry="11" fill="#a8a8a8" stroke="#666" stroke-width="1.5"/>
+            <!-- knuckle lines -->
+            <path d="M9 108 Q18 105 27 108" fill="none" stroke="#666" stroke-width="1.2" opacity="0.6"/>
+            <path d="M10 112 Q18 110 27 112" fill="none" stroke="#666" stroke-width="0.9" opacity="0.4"/>
+            <!-- halftone dots clipped to arm shape -->
+            <rect x="0" y="0" width="320" height="200" fill="url(#armdots)" clip-path="url(#clipL)" opacity="0.45"/>
+        </g>
+
+        <!-- RIGHT ARM -->
+        <g id="arm-right" filter="url(#armink)">
+            <path d="M228 8 Q256 45 282 80 L298 105"
+                  fill="none" stroke="#ababab" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M230 10 Q258 47 284 82 L300 107"
+                  fill="none" stroke="#888" stroke-width="8" stroke-linecap="round" opacity="0.5"/>
+            <path d="M224 7 Q253 43 278 78 L294 102"
+                  fill="none" stroke="#c8c8c8" stroke-width="5" stroke-linecap="round" opacity="0.6"/>
+            <ellipse cx="302" cy="110" rx="13" ry="11" fill="#a8a8a8" stroke="#666" stroke-width="1.5"/>
+            <path d="M293 108 Q302 105 311 108" fill="none" stroke="#666" stroke-width="1.2" opacity="0.6"/>
+            <rect x="0" y="0" width="320" height="200" fill="url(#armdots)" clip-path="url(#clipR)" opacity="0.45"/>
+        </g>
+    </svg>
+
+    <!-- REAL PHOTO — newspaper magazine cutout -->
+    <div id="photo-outer">
+        <div id="photo-layer">
+            <img id="chuck-img"
+                 src="https://upload.wikimedia.org/wikipedia/commons/e/e1/Chuck_Norris_%281976%29.jpg"
+                 alt="Chuck Norris"
+            />
+
+            <!-- MOUTH OVERLAY — JS positions it over the face -->
+            <svg id="mouth-overlay" viewBox="0 0 100 32" preserveAspectRatio="none"
+                 xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="mouthdots" patternUnits="userSpaceOnUse" width="3.5" height="3.5">
+                        <circle cx="1.75" cy="1.75" r="0.7" fill="#000"/>
+                    </pattern>
+                </defs>
+                <!-- skin-tone patch to cover printed mouth -->
+                <rect id="mbg" x="0" y="4" width="100" height="24" rx="3" fill="#848484"/>
+                <rect x="0" y="4" width="100" height="24" rx="3" fill="url(#mouthdots)" opacity="0.4"/>
+                <!-- upper lip -->
+                <path id="lip-top"
+                      d="M7 15 Q24 11 50 13 Q76 11 93 15"
+                      fill="#606060" stroke="#3a3a3a" stroke-width="2" stroke-linecap="round" fill-opacity="0.7"/>
+                <!-- lower lip (animated) -->
+                <path id="lip-bottom"
+                      d="M7 15 Q50 17 93 15"
+                      fill="#606060" stroke="#3a3a3a" stroke-width="2" stroke-linecap="round" fill-opacity="0.7"/>
+                <!-- mouth cavity -->
+                <path id="mouth-cavity"
+                      d="M12 15 Q50 14 88 15 L88 15 Q50 15 12 15 Z"
+                      fill="#1a0808" opacity="0"/>
+                <!-- teeth -->
+                <rect id="teeth" x="15" y="15" width="70" height="0" rx="1" fill="#ddd9cc" opacity="0"/>
+            </svg>
+        </div>
+        <div id="photo-caption">Foto: Alan Light / CC BY 2.0 — 1976</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ BOOM OVERLAY ══════════════ -->
+<div id="boom-overlay">
+    <div id="boom-word">BOOM!</div>
+    <div id="boom-win95">
+        <div class="bw-title">
+            <span>💀 FATALER FEHLER — CHUCK_NORRIS.EXE</span>
+            <div class="win95-closebtn" style="background:#c0c0c0">✕</div>
+        </div>
+        <div class="bw-body">
+            <span style="font-size:40px">🥊</span>
+            <div>
+                <strong style="font-size:14px">Du wurdest geChuck Norrist!</strong><br><br>
+                Ihr Cursor hat einen nicht behebbaren Schaden erlitten.<br>
+                Windows wird jetzt neu gestartet.
+            </div>
+        </div>
+        <div class="bw-footer">
+            <button class="bw-btn" onclick="restartGame()">Nochmal versuchen</button>
+            <button class="bw-btn" onclick="restartGame()">Aufgeben</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ TASKBAR ══════════════ -->
+<div id="taskbar">
+    <button id="start-btn">
+        <span>🪟</span> Start
+    </button>
+    <div class="taskbar-divider"></div>
+    <div class="taskbar-task">⚠️ CHUCK_NORRIS.EXE</div>
+    <div class="taskbar-task">🏃 Cursor_wird_gejagt.exe</div>
+    <div id="taskbar-tray" id="clock">🔊 <span id="clock-time">09:21</span></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  TASKBAR CLOCK
+// ════════════════════════════════════════════════
+function updateClock() {
+    const d = new Date();
+    const h = String(d.getHours()).padStart(2,'0');
+    const m = String(d.getMinutes()).padStart(2,'0');
+    document.getElementById('clock-time').textContent = h + ':' + m;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+// ════════════════════════════════════════════════
+//  CHUCK NORRIS — CURSOR HUNT ENGINE
+// ════════════════════════════════════════════════
+const chuckContainer = document.getElementById('chuck-container');
+const chuckAssembly  = document.getElementById('chuck-assembly');
+const boomOverlay    = document.getElementById('boom-overlay');
+const armLeft        = document.getElementById('arm-left');
+const armRight       = document.getElementById('arm-right');
+const lipTop         = document.getElementById('lip-top');
+const lipBottom      = document.getElementById('lip-bottom');
+const teeth          = document.getElementById('teeth');
+const mouthCavity    = document.getElementById('mouth-cavity');
+const mouthOverlay   = document.getElementById('mouth-overlay');
+const photoLayer     = document.getElementById('photo-layer');
+const chuckImg       = document.getElementById('chuck-img');
+
+// Pivot: chest/centre of the visible photo in the assembly
+const PIVOT_X = 160;   // horizontal centre of 320px assembly
+const PIVOT_Y = 200;   // approx chest level
+
+let chuckX = 80, chuckY = 80;
+let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+let gameOver = false, facingRight = true, lastTS = null;
+
+const BASE_SPEED   = 1.1;
+const CATCH_RADIUS = 50;
+
+document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+// ── Position mouth overlay after image loads ──
+function positionMouthOverlay() {
+    const W   = chuckImg.offsetWidth;
+    const visH = Math.min(chuckImg.offsetHeight, 355); // capped by photo-layer height
+
+    // 1976 full-body photo at 220px wide, cropped to 355px:
+    // Face/mouth is in the top ~17-21% of the cropped display area
+    const t = visH * 0.165;
+    const l = W    * 0.19;
+    const w = W    * 0.62;
+    const h = visH * 0.075;
+
+    mouthOverlay.style.top    = t + 'px';
+    mouthOverlay.style.left   = l + 'px';
+    mouthOverlay.style.width  = w + 'px';
+    mouthOverlay.style.height = h + 'px';
+}
+chuckImg.addEventListener('load', positionMouthOverlay);
+if (chuckImg.complete && chuckImg.naturalWidth > 0) positionMouthOverlay();
+
+// ── Mouth animation (opens & closes 1× per second) ──
+function animateMouth(t) {
+    const open = Math.max(0, Math.sin(t * Math.PI * 2)) * 17;
+
+    lipBottom.setAttribute('d',
+        `M7 ${15 + open} Q50 ${17 + open} 93 ${15 + open}`);
+
+    if (open > 3) {
+        mouthCavity.setAttribute('d',
+            `M13 15 Q50 14 87 15 L87 ${15+open} Q50 ${16+open} 13 ${15+open} Z`);
+        mouthCavity.setAttribute('opacity', '0.88');
+        teeth.setAttribute('y', '15');
+        teeth.setAttribute('height', String(Math.max(0, open - 3)));
+        teeth.setAttribute('opacity', '1');
+    } else {
+        mouthCavity.setAttribute('opacity', '0');
+        teeth.setAttribute('opacity', '0');
+    }
+}
+
+// ── Arm animation ──
+// arm-left  pivots from shoulder at (92, 8) in arms-svg coords
+// arm-right pivots from shoulder at (228, 8)
+function animateArms(t) {
+    const la = Math.sin(t * Math.PI * 2 * 1.1)  * 28;
+    const ra = Math.sin(t * Math.PI * 2 * 0.9 + 1.1) * 25;
+    armLeft.setAttribute ('transform', `rotate(${la.toFixed(1)},  92,  8)`);
+    armRight.setAttribute('transform', `rotate(${ra.toFixed(1)}, 228,  8)`);
+}
+
+// ── Flip direction ──
+function updateFlip(dx) {
+    if (dx < -6 && facingRight) {
+        facingRight = false;
+        chuckAssembly.style.transform = 'scaleX(-1)';
+    } else if (dx > 6 && !facingRight) {
+        facingRight = true;
+        chuckAssembly.style.transform = 'scaleX(1)';
+    }
+}
+
+// ── Main loop ──
+function gameLoop(ts) {
+    if (gameOver) return;
+    if (!lastTS) lastTS = ts;
+    lastTS = ts;
+
+    const dx   = mouseX - chuckX;
+    const dy   = mouseY - chuckY;
+    const dist = Math.hypot(dx, dy);
+
+    const speed = BASE_SPEED + (500 - Math.min(dist, 500)) * 0.011;
+
+    if (dist > 2) {
+        chuckX += (dx / dist) * speed;
+        chuckY += (dy / dist) * speed;
+    }
+
+    updateFlip(dx);
+
+    chuckContainer.style.transform =
+        `translate(${(chuckX - PIVOT_X).toFixed(1)}px, ${(chuckY - PIVOT_Y).toFixed(1)}px)`;
+
+    const loopT = (ts / 1000) % 1.0;
+    animateMouth(loopT);
+    animateArms(loopT);
+
+    if (dist < CATCH_RADIUS) { triggerBoom(); return; }
+
+    requestAnimationFrame(gameLoop);
+}
+
+function triggerBoom() {
+    gameOver = true;
+    boomOverlay.style.display = 'flex';
+    void boomOverlay.offsetWidth;
+    boomOverlay.classList.add('active');
+}
+
+function restartGame() {
+    gameOver = false;
+    boomOverlay.classList.remove('active');
+    boomOverlay.style.display = 'none';
+    chuckX = mouseX > window.innerWidth  / 2 ? 50 : window.innerWidth  - 50;
+    chuckY = mouseY > window.innerHeight / 2 ? 50 : window.innerHeight - 50;
+    facingRight = true;
+    chuckAssembly.style.transform = 'scaleX(1)';
+    lastTS = null;
+    requestAnimationFrame(gameLoop);
+}
+
+// Start
+chuckContainer.style.transform =
+    `translate(${chuckX - PIVOT_X}px, ${chuckY - PIVOT_Y}px)`;
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
